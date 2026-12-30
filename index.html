@@ -49,14 +49,19 @@ h1{font:600 32px/1.05 "Zilla Slab",Georgia,serif;margin:0 0 12px}
 #wrap{overflow-x:auto;margin:0 -16px;padding:0 16px;overscroll-behavior-x:contain}
 #neck{position:relative;height:262px;min-width:980px;user-select:none;-webkit-user-select:none}
 #neck>*{position:absolute}
-.body{right:0;width:52px;top:26px;bottom:0;background:linear-gradient(90deg,#c98336,#e2a655);border-left:5px solid #3b1a0e;border-radius:10px 0 0 10px}
-.head{left:24px;width:52px;top:42px;bottom:16px;background:linear-gradient(#8a4a26,#6d3518);border-radius:10px 0 0 10px}
-.wood{left:74px;right:0;top:0;bottom:0;background:repeating-linear-gradient(1deg,#0000 0 9px,#1206033d 9px 10px,#0000 10px 17px),linear-gradient(#2b140d,#4a291b 45%,#3a1d13 75%,#26110a)}
-.fret{width:4px;margin-left:-2px;background:linear-gradient(90deg,#8d877b,#f4f0e6 45%,#8d877b)}
-.fret.nut{width:8px;margin-left:-4px;background:#f6eedb}
+.body{background:linear-gradient(90deg,#c98336,#e2a655);border-left:5px solid #3b1a0e;border-radius:10px 0 0 10px}
+.head{background:linear-gradient(#8a4a26,#6d3518);border-radius:10px 0 0 10px}
+.wood{background:repeating-linear-gradient(1deg,#0000 0 9px,#1206033d 9px 10px,#0000 10px 17px),linear-gradient(#2b140d,#4a291b 45%,#3a1d13 75%,#26110a)}
+.fret{background:linear-gradient(90deg,#8d877b,#f4f0e6 45%,#8d877b)}
+.fret.nut{background:#f6eedb}
 #neck svg{left:0;top:0;width:100%;height:100%;pointer-events:none}
 .num{font-size:14px;font-weight:600;line-height:22px;text-align:center}
-.num.s{left:0;width:22px}
+#neck.v{min-width:0;margin:auto}
+.v .body{background:linear-gradient(#c98336,#e2a655);border-left:0;border-top:5px solid #3b1a0e;border-radius:10px 10px 0 0}
+.v .head{background:linear-gradient(90deg,#8a4a26,#6d3518);border-radius:10px 10px 0 0}
+.v .wood{background:repeating-linear-gradient(91deg,#0000 0 9px,#1206033d 9px 10px,#0000 10px 17px),linear-gradient(90deg,#2b140d,#4a291b 45%,#3a1d13 75%,#26110a)}
+.v .fret{background:linear-gradient(#8d877b,#f4f0e6 45%,#8d877b)}.v .fret.nut{background:#f6eedb}
+#turn{margin-bottom:8px}
 .inlay{width:13px;height:13px;margin:-6.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffdf5,#cfc6b4)}
 #neck .c{min-height:0;padding:0;border:0;border-radius:0;background:none;display:grid;place-items:center}
 .d{position:relative;z-index:1;width:38px;height:29px;border-radius:12px;display:grid;place-content:center;text-align:center;font:700 14px/1 Figtree,system-ui,sans-serif}
@@ -70,6 +75,7 @@ h1{font:600 32px/1.05 "Zilla Slab",Georgia,serif;margin:0 0 12px}
 #neck .c:focus-visible{outline-offset:-3px}
 @media(max-height:500px){#panel{position:static}h1{display:none}}
 </style>
+<div class="row" id="turn"><button id="ori"></button><button id="inv"></button></div>
 <div id="wrap"><div id="neck"></div></div>
 
 <style>
@@ -91,10 +97,10 @@ const IV=[['T','tônica',0],['2m','2ª menor',1],['2M','2ª maior',1],['3m','3ª
 const CH={'4,7':['','maior'],'3,7':['m','menor'],'3,6':['dim','diminuto'],'4,7,11':['7M','maior com 7ª maior'],'4,7,10':['7','maior com 7ª menor'],'3,7,10':['m7','menor com 7ª menor'],'3,6,10':['m7(♭5)','meio-diminuto'],'3,7,11':['m(7M)','menor com 7ª maior']};
 const PRE=[['Acorde maior',[4,7]],['Acorde menor',[3,7]],['Acorde diminuto',[3,6]],['Escala maior',[2,4,5,7,9,11]],['Menor natural',[2,3,5,7,8,10]],['Pentatônica maior',[2,4,7,9]],['Pentatônica menor',[3,5,7,10]]];
 const KINDS=[['achar','Achar a nota'],['nome','Que nota é?'],['acharI','Achar o intervalo'],['nomeI','Que intervalo é?']];
-let S={mode:'m',root:{s:1,f:3},pins:[{s:2,f:2},{s:3,f:0}],ivs:[],arm:false,kind:'achar',level:0,names:1,flat:false,lang:'pt',ok:0,n:0};
+let S={mode:'m',root:{s:1,f:3},pins:[{s:2,f:2},{s:3,f:0}],ivs:[],arm:false,kind:'achar',level:0,names:1,flat:false,lang:'pt',v:false,inv:false,ok:0,n:0};
 let hist=[],Q=null,ctx=null;
-try{const o=JSON.parse(localStorage.getItem('braco')||'{}');for(const k of['names','flat','lang','level','kind'])if(k in o)S[k]=o[k]}catch(e){}
-const save=()=>{try{const{names,flat,lang,level,kind}=S;localStorage.setItem('braco',JSON.stringify({names,flat,lang,level,kind}))}catch(e){}};
+try{const o=JSON.parse(localStorage.getItem('braco')||'{}');for(const k of['v','inv','names','flat','lang','level','kind'])if(k in o)S[k]=o[k]}catch(e){}
+const save=()=>{try{const{v,inv,names,flat,lang,level,kind}=S;localStorage.setItem('braco',JSON.stringify({v,inv,names,flat,lang,level,kind}))}catch(e){}};
 const midi=p=>OPEN[p.s]+p.f,pc=p=>midi(p)%12,same=(a,b)=>a&&b&&a.s===b.s&&a.f===b.f,rnd=n=>Math.floor(Math.random()*n);
 const acc=n=>n>0?'♯'.repeat(n):'♭'.repeat(-n);
 const letter=x=>(S.flat?FL:SH)[x];
@@ -116,22 +122,31 @@ function sound(ms,chord){try{ctx=ctx||new(window.AudioContext||window.webkitAudi
   const t=ctx.currentTime+.04;ms.forEach((m,i)=>pluck(m,t+i*.45));if(chord&&ms.length>1)ms.forEach(m=>pluck(m,t+ms.length*.45+.1))}catch(e){}}
 
 /* braço */
-const CY=144,P=f=>2*(1-2**(-f/12)),X=p=>`calc(74px + (100% - 118px)*${p.toFixed(4)})`; /* trastes na proporção real */
-const gap=p=>30.5+5.5*(74+862*p)/980,half=p=>2.5*gap(p)+16,Y=(s,p)=>CY+(2.5-s)*gap(p);
-const a0=half(0),a1=half(1.05);
-let h=`<div class="body"></div><div class="head"></div><div class="wood" style="clip-path:polygon(0 ${CY-a0}px,100% ${CY-a1}px,100% ${CY+a1}px,0 ${CY+a0}px)"></div>`;
-for(let f=0;f<13;f++){const p=P(f),m=f?(p+P(f-1))/2:0;
-  h+=`<i class="fret${f?'':' nut'}" style="left:${X(p)};top:${CY-half(p)}px;height:${2*half(p)}px"></i><span class="num" style="top:0;width:30px;margin-left:-15px;left:${f?X(m):'50px'}">${f}</span>`;
-  for(const o of f===12?[-1.96,1.96]:[3,5,7,9].includes(f)?[0]:[])h+=`<i class="inlay" style="left:${X(m)};top:${CY+o*gap(m)}px"></i>`}
-h+='<svg viewBox="0 0 980 262" preserveAspectRatio="none" aria-hidden="true">';
-for(let s=0;s<6;s++){const g=x=>CY+(2.5-s)*(30.5+5.5*x/980),w=4-s*.55;
-  h+=`<path d="M26 ${g(26)+2.5}L980 ${g(980)+2.5}" stroke="#0007" stroke-width="${w}" vector-effect="non-scaling-stroke"/><path d="M26 ${g(26)}L980 ${g(980)}" stroke="${s<3?'#c9a56a':'#efe9dc'}" stroke-width="${w}" vector-effect="non-scaling-stroke"/>`}
-h+='</svg>';
-for(let s=0;s<6;s++){h+=`<span class="num s" style="top:${Y(s,0)-11}px">${6-s}ª</span>`;
-  for(let f=0;f<13;f++){const p=P(f),q=f?P(f-1):0,m=(p+q)/2,G=gap(m);
-    h+=`<button class="c${f?'':' open'}" data-s="${s}" data-f="${f}" style="left:${f?X(q):'24px'};width:${f?`calc((100% - 118px)*${(p-q).toFixed(4)})`:'48px'};top:${Y(s,m)-G/2}px;height:${G}px"></button>`}}
-$('neck').innerHTML=h;
-const cells=[...document.querySelectorAll('.c')];
+/* a = posição ao longo do braço; b = posição através dele. Em pé, os dois eixos trocam de lugar. */
+const P=f=>2*(1-2**(-f/12)); /* trastes na proporção real */
+let cells=[],built='';
+function build(){
+  const v=S.v,K=v?Math.min(1.28,(innerWidth-34)/262):1,L=v?820:980,W=262*K,CY=v?26+118*K:144,dir=(v?-1:1)*(S.inv?-1:1);
+  const key=[v,S.inv,K].join();if(key===built)return;built=key;
+  const X=p=>`calc(74px + (100% - 118px)*${p.toFixed(4)})`,R=p=>(74+(L-118)*p)/L;
+  const g=r=>K*(30.5+5.5*r),gap=p=>g(R(p)),half=p=>2.5*gap(p)+16,Y=(s,p)=>CY+dir*(2.5-s)*gap(p);
+  const box=(a,b,l,w)=>v?`top:${a};left:${b}px;height:${l};width:${w}px`:`left:${a};top:${b}px;width:${l};height:${w}px`;
+  const a0=half(0),a1=2.5*g(1)+16,pt=(a,b)=>v?`${b} ${a}`:`${a} ${b}`;
+  let h=`<div class="body" style="${box('calc(100% - 52px)',26,'52px',W-26)}"></div><div class="head" style="${box('24px',CY-a0-8,'52px',2*a0+16)}"></div>`;
+  h+=`<div class="wood" style="${box('74px',0,'calc(100% - 74px)',W)};clip-path:polygon(${[pt('0',CY-a0+'px'),pt('100%',CY-a1+'px'),pt('100%',CY+a1+'px'),pt('0',CY+a0+'px')].join()})"></div>`;
+  for(let f=0;f<13;f++){const p=P(f),m=f?(p+P(f-1))/2:0,c=f?2:4;
+    h+=`<i class="fret${f?'':' nut'}" style="${box(X(p),CY-half(p),2*c+'px',2*half(p))};transform:translate${v?'Y':'X'}(-50%)"></i>`;
+    h+=`<span class="num" style="${v?`left:0;width:24px;margin-top:-11px;top:${f?X(m):'50px'}`:`top:0;width:30px;margin-left:-15px;left:${f?X(m):'50px'}`}">${f}</span>`;
+    for(const o of f===12?[-1.96,1.96]:[3,5,7,9].includes(f)?[0]:[])h+=`<i class="inlay" style="${v?'top':'left'}:${X(m)};${v?'left':'top'}:${CY+o*gap(m)}px"></i>`}
+  h+=`<svg viewBox="0 0 ${v?W+' '+L:L+' '+W}" preserveAspectRatio="none" aria-hidden="true">`;
+  for(let s=0;s<6;s++){const y=(x,d)=>CY+dir*(2.5-s)*g(x/L)+d,w=4-s*.55,q=(x,d)=>v?`${y(x,d)} ${x}`:`${x} ${y(x,d)}`;
+    for(const[d,c]of[[2.5,'#0007'],[0,s<3?'#c9a56a':'#efe9dc']])h+=`<path d="M${q(26,d)}L${q(L,d)}" stroke="${c}" stroke-width="${w}" vector-effect="non-scaling-stroke"/>`}
+  h+='</svg>';
+  for(let s=0;s<6;s++){h+=`<span class="num" style="${box('0px',Y(s,0)-11,'22px',22)}">${6-s}ª</span>`;
+    for(let f=0;f<13;f++){const p=P(f),q=f?P(f-1):0,m=(p+q)/2,G=gap(m);
+      h+=`<button class="c${f?'':' open'}" data-s="${s}" data-f="${f}" style="${box(f?X(q):'24px',Y(s,m)-G/2,f?`calc((100% - 118px)*${(p-q).toFixed(4)})`:'48px',G)}"></button>`}}
+  const n=$('neck');n.className=v?'v':'';n.style.cssText=v?`width:${W}px;height:${L}px`:'';n.innerHTML=h;
+  cells=[...n.querySelectorAll('.c')]}
 const dot=(c,a,b)=>`<span class="d ${c}">${a}${b?`<small>${b}</small>`:''}</span>`;
 
 function mark(p){
@@ -182,7 +197,10 @@ function ask(){
   }while((q.i===null||Q&&q.key===Q.key)&&++g<60);
   Q=q;draw();
   show(q.root||q.ask)}
-function show(p){if(!p)return;const c=cells.find(c=>+c.dataset.s===p.s&&+c.dataset.f===p.f),w=$('wrap');w.scrollLeft=c.offsetLeft+c.offsetWidth/2+16-w.clientWidth/2}
+function show(p){if(!p)return;const c=cells.find(c=>+c.dataset.s===p.s&&+c.dataset.f===p.f),w=$('wrap');
+  if(!S.v){w.scrollLeft=c.offsetLeft+c.offsetWidth/2+16-w.clientWidth/2;return}
+  const r=c.getBoundingClientRect(),b=Math.max(0,$('panel').getBoundingClientRect().bottom);
+  if(r.top<b+30||r.bottom>innerHeight-30)scrollBy(0,(r.top+r.bottom)/2-(b+innerHeight)/2)}
 function finish(right,shown){if(!Q.miss&&!shown&&right)S.ok++;S.n++;Q.done=true;Q.shown=shown}
 function answer(v){if(Q.done)return;const good=S.kind==='nome'?Q.x:Q.i;
   if(v===good){finish(true);hearQ()}else{Q.miss++;Q.no=[...(Q.no||[]),v]}draw()}
@@ -201,6 +219,7 @@ const push=()=>{hist.push(JSON.stringify([S.root,S.pins,S.ivs]));if(hist.length>
 
 const btn=(id,t,on)=>`<button id="${id}" aria-pressed="${!!on}">${t}</button>`;
 function draw(){
+  build();$('ori').textContent=S.v?'Deitar o braço':'Pôr o braço em pé';$('inv').textContent='Inverter cordas';$('inv').setAttribute('aria-pressed',S.inv);
   const m=S.mode==='m';
   $('tabM').setAttribute('aria-pressed',m);$('tabT').setAttribute('aria-pressed',!m);
   for(const i of['actM','chips','presetBox'])$(i).hidden=!m;
@@ -242,12 +261,15 @@ document.querySelector('main').addEventListener('click',e=>{
   else if(/^pre\d/.test(i)){push();const p=PRE[+i.slice(3)][1];S.ivs=p.join()===S.ivs.join()?[]:[...p];S.pins=[];draw()}
   else if(i.startsWith('k-')){S.kind=i.slice(2);save();ask()}
   else if(/^lv/.test(i)){S.level=+i[2];save();ask()}
+  else if(i==='ori'){S.v=!S.v;save();draw();if(!S.v)show(S.mode==='m'?S.root:Q.root||Q.ask)}
+  else if(i==='inv'){S.inv=!S.inv;save();draw()}
   else if(i==='nm'){S.names=(S.names+1)%3;save();draw()}
   else if(i==='fl'){S.flat=!S.flat;save();draw()}
   else if(i==='lg'){S.lang=S.lang==='pt'?'en':'pt';save();draw()}
   if(!b.isConnected&&$(i))$(i).focus({preventScroll:true});
 });
-const start=d=>{if(d&&d.S){S=d.S;Q=d.Q;hist=d.hist||[]}draw()};
+addEventListener('resize',()=>{if(S.v)draw()});
+const start=d=>{if(d&&d.S){S={...S,...d.S};Q=d.Q;hist=d.hist||[]}draw()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,Q,hist}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
