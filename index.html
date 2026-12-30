@@ -12,7 +12,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
 main{max-width:1240px;margin:auto;padding:16px 16px 48px}
-button{font:600 16px/1.1 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
+button{font:600 16px/1.1 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
 button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
 button:focus-visible{outline:3px solid #2f8fd0;outline-offset:2px}
 button:disabled{opacity:.45}
@@ -22,28 +22,34 @@ button:disabled{opacity:.45}
 </style></head><body><main>
 
 <style>
-h1{font:600 32px/1.05 "Zilla Slab",Georgia,serif;margin:0 0 12px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-#panel{position:sticky;top:0;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
-#big{font:600 23px/1.15 "Zilla Slab",Georgia,serif;margin:0}
-#panel .row{gap:6px}#panel .row button{padding-inline:8px}
+header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+h1{font:600 26px/1.05 "Zilla Slab",Georgia,serif;margin:0;flex:1}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:light-dark(#e3b361,#3f2015);margin-bottom:10px}
+.tabs button{border-color:transparent;background:none}
+.tabs button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px #0004}
+.card{background:var(--panel);border-radius:14px;padding:14px;margin-bottom:10px}
+.card p,.card ol{margin:0 0 10px}.card ol{padding-left:22px}.card li{margin-bottom:4px}
+#panel{position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0003}
+#big{font:600 24px/1.15 "Zilla Slab",Georgia,serif;margin:0}
 #small{margin:3px 0 10px;min-height:1.45em}
-#answers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:8px}
-#answers button,#chips button{padding:4px 2px}
-#answers .ok{background:#2c7a3f;color:#fff}#answers .no{background:#b3202a;color:#fff}
-#chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:12px}
-@media(min-width:720px){#chips,#answers{grid-template-columns:repeat(12,minmax(0,1fr))}h1{font-size:40px}}
+.act{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#actT{grid-template-columns:repeat(3,minmax(0,1fr))}
+.act button{padding:4px;font-size:15px}
+button.go{background:#b3202a;border-color:#b3202a;color:#fff}
+@media(min-width:720px){h1{font-size:36px}#panel{display:grid;grid-template-columns:1fr 460px;column-gap:20px;align-items:center}#small{margin-bottom:0}.act{grid-row:1/3;grid-column:2}}
 </style>
-<h1>Braço do Violão</h1>
-<div class="tabs"><button id="tabM">Montar</button><button id="tabT">Treinar</button></div>
-<section id="panel">
-  <p id="big" aria-live="polite"></p><p id="small"></p>
-  <div id="answers" hidden></div>
-  <div class="row" id="actM"><button id="play">Ouvir</button><button id="newRoot">Nova tônica</button><button id="undo">Desfazer</button><button id="clear">Limpar</button></div>
-  <div class="row" id="actT" hidden><button id="hear">Ouvir</button><button id="reveal">Mostrar resposta</button><button id="next">Próxima</button></div>
+<header><h1>Braço do Violão</h1><button id="bHelp">Ajuda</button><button id="bCfg">Ajustes</button></header>
+<section class="card" id="help" hidden>
+  <ol><li><b>Toque uma casa.</b> Ela vira a tônica, a nota de partida.</li><li><b>Toque outra casa.</b> O app diz o intervalo. Com três ou mais notas, tenta dar o nome do acorde.</li><li><b>Escolha um acorde, escala ou intervalo</b> embaixo do braço para ver todas as posições.</li><li><b>Em Treinar,</b> responda às perguntas e acompanhe sua sequência.</li></ol>
+  <p>Para apagar uma nota, toque nela de novo.</p><button class="go" id="okHelp">Entendi</button>
 </section>
-<div id="quizBar" hidden><div class="row" id="kinds" style="margin-bottom:8px"></div></div>
-<div id="chips" aria-label="Mostrar intervalos no braço inteiro"></div>
+<section class="card" id="cfg" hidden><div class="row" id="opts"></div></section>
+<div class="tabs"><button id="tabM">Montar</button><button id="tabT">Treinar</button></div>
+<section class="card" id="panel">
+  <p id="big" aria-live="polite"></p><p id="small"></p>
+  <div class="act" id="actM"><button class="go" id="play">Ouvir</button><button id="newRoot">Trocar tônica</button><button id="undo">Desfazer</button><button id="clear">Limpar</button></div>
+  <div class="act" id="actT" hidden><button id="hear">Ouvir</button><button id="reveal">Ver resposta</button><button id="next">Próxima</button></div>
+</section>
 
 <style>
 #wrap{overflow-x:auto;margin:0 -16px;padding:0 16px;overscroll-behavior-x:contain}
@@ -72,17 +78,35 @@ h1{font:600 32px/1.05 "Zilla Slab",Georgia,serif;margin:0 0 12px}
 #neck .c:focus-visible{outline-offset:-3px}
 @media(max-height:500px){#panel{position:static}h1{display:none}}
 </style>
-<div class="tabs" id="turn" role="group" aria-label="Visão do braço"><button id="vwT">Visão de quem toca</button><button id="vwA">Visão de quem assiste</button></div>
 <div id="wrap"><div id="neck"></div></div>
 
 <style>
-h2{font:600 22px/1.1 "Zilla Slab",Georgia,serif;margin:24px 0 8px}
-#lower{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:32px}
+#hint{font-size:14px;text-align:center;margin:6px 0 10px}
+@media(min-width:1012px){#hint{display:none}}
+#turn{max-width:480px;margin:0 auto 18px}
+h2{font:600 20px/1.1 "Zilla Slab",Georgia,serif;margin:18px 0 8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.grid button{padding:6px 4px;min-height:48px}
+#chips small{display:block;font-size:13px;font-weight:400;margin-top:3px}
+#chips .k3[aria-pressed=true]{background:#ffc53d;color:#2a120a}#chips .k5[aria-pressed=true]{background:#66cdf5;color:#0b2430}
+#chips .k7[aria-pressed=true]{background:#c3ea74;color:#1c2b06}#chips .kx[aria-pressed=true]{background:#2a120a;color:#fff3dc}
+#chips button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #2a120a}
+#answers{margin-bottom:8px}#answers button{min-height:54px;font-size:17px}
+#answers .ok{background:#2c7a3f;color:#fff}#answers .no{background:#b3202a;color:#fff}
+#kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#score{font-weight:600;margin:14px 0 0}
 </style>
-<div id="lower">
-<section id="presetBox"><h2>Ver no braço inteiro</h2><div class="row" id="presets"></div></section>
-<section id="levelBox" hidden><h2>Nível</h2><div class="row" id="levels"></div><p id="score"></p></section>
-<section><h2>Exibição</h2><div class="row" id="opts"></div></section>
+<p id="hint">Arraste o braço para o lado para ver as outras casas.</p>
+<div id="answers" class="grid" hidden></div>
+<div class="tabs" id="turn" role="group" aria-label="Visão do braço"><button id="vwT">Quem toca</button><button id="vwA">Quem assiste</button></div>
+<div id="boxM">
+  <div class="cols"><section><h2>Ver um acorde</h2><div class="row" id="preA"></div></section><section><h2>Ver uma escala</h2><div class="row" id="preE"></div></section></div>
+  <h2>Ver intervalos</h2><div class="grid" id="chips"></div>
+</div>
+<div id="boxT" hidden>
+  <p id="score"></p>
+  <div class="cols"><section><h2>Exercício</h2><div id="kinds"></div></section><section><h2>Nível</h2><div class="row" id="levels"></div></section></div>
 </div>
 </main>
 <script>
@@ -92,12 +116,13 @@ const PT=['Dó','Ré','Mi','Fá','Sol','Lá','Si'],EN=['C','D','E','F','G','A','
 const SH=[0,0,1,1,2,3,3,4,4,5,5,6],FL=[0,1,1,2,2,3,4,4,5,5,6,6];
 const IV=[['T','tônica',0],['2m','2ª menor',1],['2M','2ª maior',1],['3m','3ª menor',2],['3M','3ª maior',2],['4J','4ª justa',3],['5d','5ª diminuta',4],['5J','5ª justa',4],['6m','6ª menor',5],['6M','6ª maior',5],['7m','7ª menor',6],['7M','7ª maior',6]];
 const CH={'4,7':['','maior'],'3,7':['m','menor'],'3,6':['dim','diminuto'],'4,7,11':['7M','maior com 7ª maior'],'4,7,10':['7','maior com 7ª menor'],'3,7,10':['m7','menor com 7ª menor'],'3,6,10':['m7(♭5)','meio-diminuto'],'3,7,11':['m(7M)','menor com 7ª maior']};
-const PRE=[['Acorde maior',[4,7]],['Acorde menor',[3,7]],['Acorde diminuto',[3,6]],['Escala maior',[2,4,5,7,9,11]],['Menor natural',[2,3,5,7,8,10]],['Pentatônica maior',[2,4,7,9]],['Pentatônica menor',[3,5,7,10]]];
+const PRE=[['Maior',[4,7]],['Menor',[3,7]],['Diminuto',[3,6]],['Maior',[2,4,5,7,9,11]],['Menor natural',[2,3,5,7,8,10]],['Pentatônica maior',[2,4,7,9]],['Pentatônica menor',[3,5,7,10]]];
 const KINDS=[['achar','Achar a nota'],['nome','Que nota é?'],['acharI','Achar o intervalo'],['nomeI','Que intervalo é?']];
-let S={mode:'m',root:{s:1,f:3},pins:[{s:2,f:2},{s:3,f:0}],ivs:[],arm:false,kind:'achar',level:0,names:1,flat:false,lang:'pt',aud:false,ok:0,n:0};
+let S={mode:'m',root:{s:1,f:3},pins:[{s:2,f:2},{s:3,f:0}],ivs:[],arm:false,kind:'achar',level:0,names:1,flat:false,lang:'pt',aud:false,open:'',seen:false,run:0,ok:0,n:0};
 let hist=[],Q=null,ctx=null;
-try{const o=JSON.parse(localStorage.getItem('braco')||'{}');for(const k of['aud','names','flat','lang','level','kind'])if(k in o)S[k]=o[k]}catch(e){}
-const save=()=>{try{const{aud,names,flat,lang,level,kind}=S;localStorage.setItem('braco',JSON.stringify({aud,names,flat,lang,level,kind}))}catch(e){}};
+try{const o=JSON.parse(localStorage.getItem('braco')||'{}');for(const k of['aud','seen','names','flat','lang','level','kind'])if(k in o)S[k]=o[k]}catch(e){}
+if(!S.seen)S.open='help';
+const save=()=>{try{const{aud,seen,names,flat,lang,level,kind}=S;localStorage.setItem('braco',JSON.stringify({aud,seen,names,flat,lang,level,kind}))}catch(e){}};
 const midi=p=>OPEN[p.s]+p.f,pc=p=>midi(p)%12,same=(a,b)=>a&&b&&a.s===b.s&&a.f===b.f,rnd=n=>Math.floor(Math.random()*n);
 const acc=n=>n>0?'♯'.repeat(n):'♭'.repeat(-n);
 const letter=x=>(S.flat?FL:SH)[x];
@@ -173,7 +198,7 @@ function text(){
     const n=Math.abs(d),st=`${n} ${n===1?'semitom':'semitons'}`;
     return[`${R} → ${inKey(r,i)}: ${i?IV[i][1]:d?'oitava':'uníssono'}`,d<0?`Está ${st} abaixo da tônica; a função na harmonia é esta.`:d>12?`${st} acima: passa de uma oitava.`:d===0?'Mesma altura, em outra corda.':`${st} acima (${n} ${n===1?'casa':'casas'} na mesma corda).`]}
   const k=S.kind;
-  if(Q.done)return[k==='achar'||k==='nome'?`${name(Q.x)}`:`${name(pc(Q.root))} → ${inKey(pc(Q.root),Q.i)}: ${IV[Q.i][1]}`,Q.shown?'Resposta mostrada, não conta ponto.':Q.miss?'Agora sim. Compare com o que você tentou antes.':'Certo de primeira.'];
+  if(Q.done)return[k==='achar'||k==='nome'?`${name(Q.x)}`:`${name(pc(Q.root))} → ${inKey(pc(Q.root),Q.i)}: ${IV[Q.i][1]}`,Q.shown?'Resposta mostrada, não conta ponto.':Q.miss?'Agora sim! Compare com o que você tentou antes.':S.run>2?`Isso! ${S.run} seguidas de primeira.`:'Isso! Certo de primeira.'];
   const tip=Q.miss?'Ainda não. Tente de novo.':'';
   if(k==='achar')return[`Toque ${name(Q.x)} na ${6-Q.s}ª corda`,tip||`Corda solta: ${name(OPEN[Q.s]%12)}.`];
   if(k==='nome')return['Que nota está marcada?',tip||`${6-Q.ask.s}ª corda, casa ${Q.ask.f}.`];
@@ -199,7 +224,7 @@ function show(p){if(!p)return;const c=at(p),w=$('wrap');w.scrollLeft=c.offsetLef
 /* começa pela cabeça; só anda se a nota em foco ficar fora da tela */
 function home(){const w=$('wrap'),p=S.mode==='m'?S.root:Q&&(Q.root||Q.ask);w.scrollLeft=S.aud?w.scrollWidth:0;
   if(p){const r=at(p).getBoundingClientRect(),b=w.getBoundingClientRect();if(r.left<b.left||r.right>b.right)show(p)}}
-function finish(right,shown){if(!Q.miss&&!shown&&right)S.ok++;S.n++;Q.done=true;Q.shown=shown}
+function finish(right,shown){if(!Q.miss&&!shown&&right){S.ok++;S.run++}else S.run=0;S.n++;Q.done=true;Q.shown=shown}
 function answer(v){if(Q.done)return;const good=S.kind==='nome'?Q.x:Q.i;
   if(v===good){finish(true);hearQ()}else{Q.miss++;Q.no=[...(Q.no||[]),v]}draw()}
 function hearQ(){if(Q.root&&(Q.ask||Q.hit))sound([midi(Q.root),midi(Q.ask||Q.hit)],true);else if(Q.root)sound([midi(Q.root),midi(Q.root)+Q.i],true);else if(Q.ask||Q.hit)sound([midi(Q.ask||Q.hit)]);else sound([OPEN[Q.s]+((Q.x-OPEN[Q.s])%12+12)%12])}
@@ -220,24 +245,26 @@ function draw(){
   build();$('vwT').setAttribute('aria-pressed',!S.aud);$('vwA').setAttribute('aria-pressed',S.aud);
   const m=S.mode==='m';
   $('tabM').setAttribute('aria-pressed',m);$('tabT').setAttribute('aria-pressed',!m);
-  for(const i of['actM','chips','presetBox'])$(i).hidden=!m;
-  for(const i of['actT','quizBar','levelBox'])$(i).hidden=m;
+  for(const i of['actM','boxM'])$(i).hidden=!m;
+  for(const i of['actT','boxT'])$(i).hidden=m;
+  $('help').hidden=S.open!=='help';$('cfg').hidden=S.open!=='cfg';$('bHelp').setAttribute('aria-expanded',S.open==='help');$('bCfg').setAttribute('aria-expanded',S.open==='cfg');
   for(const c of cells){const p={s:+c.dataset.s,f:+c.dataset.f};c.innerHTML=mark(p);
     c.setAttribute('aria-label',`${6-p.s}ª corda, casa ${p.f}${m?', '+name(pc(p)):''}`)}
   const[t,u]=text();$('big').textContent=t;$('small').textContent=u;
   $('undo').disabled=!hist.length;$('newRoot').setAttribute('aria-pressed',S.arm);$('play').disabled=!S.root;
-  $('chips').innerHTML=IV.slice(1).map((v,i)=>`<button id="iv${i+1}" aria-label="${v[1]}" aria-pressed="${S.ivs.includes(i+1)}">${v[0]}</button>`).join('')+`<button id="iv0" aria-label="Esconder intervalos"${S.ivs.length?'':' disabled'}>Tirar</button>`;
-  $('presets').innerHTML=PRE.map((p,i)=>btn('pre'+i,p[0],p[1].join()===S.ivs.join())).join('');
+  $('chips').innerHTML=IV.slice(1).map((v,i)=>`<button id="iv${i+1}" class="${cls(i+1)}" aria-pressed="${S.ivs.includes(i+1)}">${v[1]}<small>${v[0]}, ${i+1} ${i?'casas':'casa'}</small></button>`).join('')+(S.ivs.length?'<button id="iv0">Esconder todos</button>':'');
+  const pre=(a,b)=>PRE.slice(a,b).map((p,i)=>btn('pre'+(a+i),p[0],p[1].join()===S.ivs.join())).join('');
+  $('preA').innerHTML=pre(0,3);$('preE').innerHTML=pre(3);
   $('kinds').innerHTML=KINDS.map(k=>btn('k-'+k[0],k[1],k[0]===S.kind)).join('');
   const I=S.kind.endsWith('I');
   $('levels').innerHTML=btn('lv0',I?'Terças e quintas':'Notas naturais',!S.level)+btn('lv1',I?'Todos os intervalos':'Com ♯ e ♭',S.level);
-  $('score').textContent=S.n?`${S.ok} de ${S.n} certas de primeira.`:'Os acertos de primeira aparecem aqui.';
-  $('opts').innerHTML=btn('nm','Notas: '+['ocultas','naturais','todas'][S.names])+btn('fl','Acidentes: '+(S.flat?'♭':'♯'))+btn('lg',S.lang==='pt'?'Nomes: Dó Ré Mi':'Nomes: C D E');
+  $('score').textContent=S.n?`Sequência: ${S.run}. Certas de primeira: ${S.ok} de ${S.n}.`:'Responda à primeira pergunta para começar sua sequência.';
+  $('opts').innerHTML=btn('nm','Notas no braço: '+['ocultas','naturais','todas'][S.names])+btn('fl','Acidentes: '+(S.flat?'♭':'♯'))+btn('lg',S.lang==='pt'?'Nomes: Dó Ré Mi':'Nomes: C D E');
   $('nm').hidden=!m;for(const i of['nm','fl','lg'])$(i).removeAttribute('aria-pressed');
   const A=$('answers'),show=!m&&(S.kind==='nome'||S.kind==='nomeI');A.hidden=!show;
   if(show){const o=S.kind==='nome'?(S.level?[...Array(12).keys()]:LET):pool(),g=S.kind==='nome'?Q.x:Q.i;
-    A.innerHTML=o.map(v=>`<button data-v="${v}" class="${Q.done&&v===g?'ok':(Q.no||[]).includes(v)?'no':''}">${S.kind==='nome'?name(v):IV[v][0]}</button>`).join('')}
-  if(!m){$('reveal').disabled=Q.done;$('next').setAttribute('aria-pressed',Q.done)}
+    A.innerHTML=o.map(v=>`<button data-v="${v}" class="${Q.done&&v===g?'ok':(Q.no||[]).includes(v)?'no':''}">${S.kind==='nome'?name(v):IV[v][1]}</button>`).join('')}
+  if(!m){$('reveal').disabled=Q.done;$('next').className=Q.done?'go':'';$('next').textContent=Q.done?'Próxima':'Pular'}
 }
 $('neck').onclick=e=>{const c=e.target.closest('.c');if(c)tap({s:+c.dataset.s,f:+c.dataset.f})};
 $('answers').onclick=e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.v)};
@@ -260,6 +287,7 @@ document.querySelector('main').addEventListener('click',e=>{
   else if(i.startsWith('k-')){S.kind=i.slice(2);save();ask()}
   else if(/^lv/.test(i)){S.level=+i[2];save();ask()}
   else if(i==='vwT'||i==='vwA'){S.aud=i==='vwA';save();draw();home()}
+  else if(i==='bHelp'||i==='bCfg'||i==='okHelp'){const o=i==='bCfg'?'cfg':'help';S.open=S.open===o?'':o;S.seen=true;save();draw()}
   else if(i==='nm'){S.names=(S.names+1)%3;save();draw()}
   else if(i==='fl'){S.flat=!S.flat;save();draw()}
   else if(i==='lg'){S.lang=S.lang==='pt'?'en':'pt';save();draw()}
